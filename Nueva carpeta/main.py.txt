@@ -1,0 +1,25 @@
+from fastapi import FastAPI
+from pydantic import BaseModel
+import requests
+
+app = FastAPI()
+
+class ChatRequest(BaseModel):
+    message: str
+
+@app.post("/api/chat")
+def chat(data: ChatRequest):
+    response = requests.post(
+        "http://localhost:11434/api/generate",
+        json={
+            "model": "tinyllama",
+            "prompt": f"Responde siempre en español: {data.message}",
+            "stream": False
+        }
+    )
+
+    result = response.json()
+
+    return {
+        "response": result["response"]
+    }
